@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Game</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+    text-align:center;
+    color:white;
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.mode-select{
+    margin-bottom:20px;
+}
+
+.mode-select button,
+#restart{
+    padding:10px 20px;
+    margin:5px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+}
+
+.mode-select button:hover,
+#restart:hover{
+    opacity:0.9;
+}
+
+#status{
+    margin:15px 0;
+}
+
+.board{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:10px;
+    justify-content:center;
+    margin:20px auto;
+}
+
+.cell{
+    width:100px;
+    height:100px;
+    background:white;
+    color:#333;
+    font-size:2.5rem;
+    font-weight:bold;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+.cell:hover{
+    background:#f0f0f0;
+    transform:scale(1.05);
+}
+
+@media(max-width:500px){
+
+    .board{
+        grid-template-columns:repeat(3,80px);
+    }
+
+    .cell{
+        width:80px;
+        height:80px;
+        font-size:2rem;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <h1>🎮 Tic Tac Toe</h1>
+
+    <div class="mode-select">
+        <button onclick="setMode('pvp')">Player vs Player</button>
+        <button onclick="setMode('cpu')">Player vs Computer</button>
+    </div>
+
+    <h2 id="status">Player X's Turn</h2>
+
+    <div class="board">
+
+        <div class="cell" data-index="0"></div>
+        <div class="cell" data-index="1"></div>
+        <div class="cell" data-index="2"></div>
+
+        <div class="cell" data-index="3"></div>
+        <div class="cell" data-index="4"></div>
+        <div class="cell" data-index="5"></div>
+
+        <div class="cell" data-index="6"></div>
+        <div class="cell" data-index="7"></div>
+        <div class="cell" data-index="8"></div>
+
+    </div>
+
+    <button id="restart">Restart Game</button>
+
+</div>
+
+<script>
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+const restartBtn = document.getElementById("restart");
+
+let board = ["","","","","","","","",""];
+let currentPlayer = "X";
+let gameActive = true;
+let gameMode = "pvp";
+
+const winPatterns = [
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
+    [0,4,8],
+    [2,4,6]
+];
+
+function setMode(mode){
+    gameMode = mode;
+    restartGame();
+}
+
+function handleClick(e){
+
+    const index = e.target.dataset.index;
+
+    if(board[index] !== "" || !gameActive){
+        return;
+    }
+
+    board[index] = currentPlayer;
+    e.target.textContent = currentPlayer;
+
+    checkResult();
+
+    if(gameMode === "cpu" &&
+       currentPlayer === "O" &&
+       gameActive){
+
+        setTimeout(computerMove,500);
+    }
+}
+
+function computerMove(){
+
+    let emptyCells = [];
+
+    board.forEach((cell,index)=>{
+        if(cell === ""){
+            emptyCells.push(index);
+        }
+    });
+
+    if(emptyCells.length === 0) return;
+
+    let randomIndex =
+        emptyCells[Math.floor(Math.random()*emptyCells.length)];
+
+    board[randomIndex] = "O";
+    cells[randomIndex].textContent = "O";
+
+    checkResult();
+}
+
+function checkResult(){
+
+    let won = false;
+
+    for(let pattern of winPatterns){
+
+        const [a,b,c] = pattern;
+
+        if(
+            board[a] &&
+            board[a] === board[b] &&
+            board[b] === board[c]
+        ){
+            won = true;
+            break;
+        }
+    }
+
+    if(won){
+        statusText.textContent =
+        `🎉 Player ${currentPlayer} Wins!`;
+
+        gameActive = false;
+        return;
+    }
+
+    if(!board.includes("")){
+        statusText.textContent =
+        "🤝 It's a Draw!";
+        gameActive = false;
+        return;
+    }
+
+    currentPlayer =
+    currentPlayer === "X" ? "O" : "X";
+
+    statusText.textContent =
+    `Player ${currentPlayer}'s Turn`;
+}
+
+function restartGame(){
+
+    board = ["","","","","","","","",""];
+    currentPlayer = "X";
+    gameActive = true;
+
+    cells.forEach(cell=>{
+        cell.textContent = "";
+    });
+
+    statusText.textContent =
+    "Player X's Turn";
+}
+
+cells.forEach(cell=>{
+    cell.addEventListener("click",handleClick);
+});
+
+restartBtn.addEventListener("click",restartGame);
+
+</script>
+
+</body>
+</html>
